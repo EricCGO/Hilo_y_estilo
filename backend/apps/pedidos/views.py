@@ -1,4 +1,5 @@
 from rest_framework import generics, status
+from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -6,6 +7,7 @@ from rest_framework.views import APIView
 from apps.core.exceptions import AppError
 from apps.core.permissions import IsOwnerOrAdmin, require_roles
 from apps.core.responses import data_response
+from apps.core.schema import data_envelope
 from .models import Pedido
 from .serializers import (
     CambioEstadoSerializer,
@@ -55,6 +57,10 @@ class PedidoDetailView(generics.RetrieveAPIView):
 class PedidoCancelarView(APIView):
     permission_classes = [IsAuthenticated, IsOwnerOrAdmin]
 
+    @extend_schema(
+        request=None,
+        responses={200: data_envelope("CancelarPedidoResponse", PedidoSerializer())},
+    )
     def post(self, request, pk):
         pedido = Pedido.objects.filter(pk=pk).first()
         if not pedido:
@@ -79,6 +85,10 @@ class AdminPedidoListView(generics.ListAPIView):
 class AdminPedidoEstadoView(APIView):
     permission_classes = [require_roles("admin_general", "operador_ventas")]
 
+    @extend_schema(
+        request=CambioEstadoSerializer,
+        responses={200: data_envelope("PedidoEstadoResponse", PedidoSerializer())},
+    )
     def patch(self, request, pk):
         serializer = CambioEstadoSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

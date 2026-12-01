@@ -11,21 +11,31 @@ pymysql.install_as_MySQLdb()
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 load_dotenv(BASE_DIR / ".env")
+SETTINGS_MODULE = os.getenv("DJANGO_SETTINGS_MODULE", "config.settings.local")
+MYSQL_ENV = ("DB_NAME", "DB_USER", "DB_PASSWORD", "DB_HOST", "DB_PORT")
+MYSQL_CONFIGURED = all(
+    os.getenv(key) for key in ("SECRET_KEY", *MYSQL_ENV)
+)
+SQLITE_MODE = SETTINGS_MODULE == "config.settings.sqlite" or (
+    SETTINGS_MODULE == "config.settings.local" and not MYSQL_CONFIGURED
+)
 
 
 def env_list(key, default=""):
     return [item.strip() for item in os.getenv(key, default).split(",") if item.strip()]
 
 
-# Fail-fast: sin secretos configurados el proceso no arranca.
-REQUIRED_ENV = ("SECRET_KEY", "DB_NAME", "DB_USER", "DB_PASSWORD", "DB_HOST", "DB_PORT")
+# El perfil SQLite es exclusivamente local y no necesita credenciales de MySQL.
+REQUIRED_ENV = () if SQLITE_MODE else ("SECRET_KEY", *MYSQL_ENV)
 _faltantes = [clave for clave in REQUIRED_ENV if not os.getenv(clave)]
 if _faltantes:
     raise ImproperlyConfigured(
         "Faltan variables de entorno obligatorias: " + ", ".join(_faltantes)
     )
 
-SECRET_KEY = os.environ["SECRET_KEY"]
+SECRET_KEY = os.getenv("SECRET_KEY") or (
+    "django-insecure-local-sqlite-only-do-not-use-in-production"
+)
 DEBUG = os.getenv("DEBUG", "True") == "True"
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
 
@@ -85,20 +95,28 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.mysql",
-        "NAME": os.environ["DB_NAME"],
-        "USER": os.environ["DB_USER"],
-        "PASSWORD": os.environ["DB_PASSWORD"],
-        "HOST": os.environ["DB_HOST"],
-        "PORT": os.environ["DB_PORT"],
-        "OPTIONS": {
-            "charset": "utf8mb4",
-            "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
-        },
+if SQLITE_MODE:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.mysql",
+            "NAME": os.environ["DB_NAME"],
+            "USER": os.environ["DB_USER"],
+            "PASSWORD": os.environ["DB_PASSWORD"],
+            "HOST": os.environ["DB_HOST"],
+            "PORT": os.environ["DB_PORT"],
+            "OPTIONS": {
+                "charset": "utf8mb4",
+                "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
+            },
+        }
+    }
 
 AUTH_USER_MODEL = "usuarios.Usuario"
 

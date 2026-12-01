@@ -1,5 +1,6 @@
 """Vistas públicas de catálogo y vistas de administración de productos."""
 from django.db.models import F, Q
+from drf_spectacular.utils import extend_schema
 from rest_framework import generics, serializers, status, viewsets
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -7,6 +8,7 @@ from rest_framework.views import APIView
 
 from apps.core.permissions import require_roles
 from apps.core.responses import EnvelopeDetailMixin, data_response
+from apps.core.schema import data_envelope
 from .models import Categoria, Producto
 from .serializers import CategoriaSerializer, ProductoSerializer
 from .services import ajustar_stock
@@ -81,6 +83,10 @@ class AdminProductoStockView(APIView):
 
     permission_classes = [require_roles("admin_general", "operador_inventario")]
 
+    @extend_schema(
+        request=AjusteStockSerializer,
+        responses={200: data_envelope("ProductoStockResponse", ProductoSerializer())},
+    )
     def patch(self, request, pk):
         serializer = AjusteStockSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
