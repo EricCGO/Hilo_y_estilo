@@ -25,5 +25,5 @@ class ProductoSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "created_at", "updated_at"]
 
-    def get_imagen_url(self, obj):
+    def get_imagen_url(self, obj) -> str | None:
         return obj.imagen.url if obj.imagen else None

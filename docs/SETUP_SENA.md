@@ -70,6 +70,17 @@ python manage.py seed_datos --demo   # opcional: taller/clientes/operadores de p
 python manage.py runserver 127.0.0.1:8000
 ```
 
+Si no has configurado MySQL, el modo local utiliza SQLite automáticamente y puedes
+iniciar el backend con `python manage.py runserver`. También puedes activar SQLite
+explícitamente:
+
+```powershell
+python manage.py runserver 127.0.0.1:8000 --settings=config.settings.sqlite
+```
+
+Ese perfil es solo para desarrollo. La base local se crea en `backend/db.sqlite3`
+al ejecutar `python manage.py migrate --settings=config.settings.sqlite`.
+
 ### Semilla incluida
 
 - `backend/fixtures/catalogo_inicial.json`: 5 categorías y 3 productos.

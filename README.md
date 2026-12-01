@@ -7,7 +7,7 @@ Plataforma web para la distribución y venta de insumos textiles artesanales en 
 - **Frontend:** React 19 + Vite (`frontend/`)
 - **Backend:** Python 3.12 + Django 5.2 + Django REST Framework + MySQL 8 (`backend/`)
 - **Autenticación:** JWT en cookies httpOnly (SimpleJWT adaptado)
-- **Documentación API:** Swagger en `/api/docs/`
+- **Documentación API:** OpenAPI en `/api/schema/`, Swagger en `/api/docs/` y ReDoc en `/api/redoc/`
 
 > 📘 **Instalación paso a paso en PCs del SENA:** [`docs/SETUP_SENA.md`](docs/SETUP_SENA.md)
 > (MySQL desde cero, semilla, variables de entorno y ejecución).
@@ -28,7 +28,17 @@ python manage.py seed_datos --demo   # opcional: cuentas de prueba con SEED_DEMO
 python manage.py runserver 127.0.0.1:8000
 ```
 
-Endpoints base: `http://127.0.0.1:8000/api/v1/` · Admin Django: `/django-admin/` · Swagger: `/api/docs/`
+Endpoints base: `http://127.0.0.1:8000/api/v1/` · Admin Django: `/django-admin/` · Swagger: `/api/docs/` · ReDoc: `/api/redoc/`
+
+Si MySQL no está configurado, el modo local usa SQLite automáticamente. También
+puedes seleccionarlo explícitamente:
+
+```powershell
+python manage.py runserver 127.0.0.1:8000 --settings=config.settings.sqlite
+```
+
+Este perfil es solo para desarrollo; la base local se crea en `backend/db.sqlite3`
+y no reemplaza la configuración MySQL de producción.
 
 ## Puesta en marcha del frontend
 

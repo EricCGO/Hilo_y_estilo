@@ -1,14 +1,13 @@
-"""Solo diagnóstico aislado: ejecuta la suite en SQLite en memoria.
+"""Desarrollo local y diagnóstico aislado con SQLite, sin servidor MySQL.
 
-NO es la configuración oficial de pruebas. Usa:
-    DJANGO_SETTINGS_MODULE=config.settings.sqlite venv/bin/python manage.py test
+Uso en Windows:
+    python manage.py runserver --settings=config.settings.sqlite
+    python manage.py migrate --settings=config.settings.sqlite
+
+Este perfil no debe usarse en producción. La configuración oficial local y
+de pruebas continúa siendo MySQL mediante config.settings.local.
 """
 from .base import *  # noqa: F401,F403
 
 DEBUG = True
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "testserver"]
-
-DATABASES["default"] = {
-    "ENGINE": "django.db.backends.sqlite3",
-    "NAME": ":memory:",
-}

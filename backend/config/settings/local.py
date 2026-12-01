@@ -8,8 +8,8 @@ ALLOWED_HOSTS = ["localhost", "127.0.0.1", "testserver", "[::1]"]
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
-# La suite SIEMPRE corre sobre MySQL/InnoDB (motor real de producción).
-# Django crea y destruye esta BD usando DB_USER/DB_PASSWORD de .env.
-DATABASES["default"]["TEST"] = {
-    "NAME": os.getenv("DB_TEST_NAME", "hilo_y_estilo_test"),
-}
+# Cuando MySQL está configurado, la suite usa una BD de pruebas dedicada.
+if DATABASES["default"]["ENGINE"] == "django.db.backends.mysql":
+    DATABASES["default"]["TEST"] = {
+        "NAME": os.getenv("DB_TEST_NAME", "hilo_y_estilo_test"),
+    }

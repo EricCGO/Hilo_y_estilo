@@ -37,6 +37,22 @@ class MotorMySQLTests(TestCase):
             self.assertEqual(bloqueado.stock, 5)
 
 
+class DocumentacionAPITests(TestCase):
+    def test_schema_openapi_incluye_catalogo(self):
+        respuesta = self.client.get("/api/schema/")
+
+        self.assertEqual(respuesta.status_code, 200)
+        esquema = respuesta.data
+        self.assertEqual(esquema["info"]["title"], "Hilo y Estilo API")
+        self.assertIn("/api/v1/productos/", esquema["paths"])
+        self.assertIn("/api/v1/categorias/", esquema["paths"])
+
+    def test_interfaces_swagger_y_redoc_estan_disponibles(self):
+        for ruta in ("/api/docs/", "/api/redoc/"):
+            with self.subTest(ruta=ruta):
+                self.assertEqual(self.client.get(ruta).status_code, 200)
+
+
 class EnvelopeAPITests(TestCase):
     """Toda respuesta de éxito debe traer la clave `data`."""
 

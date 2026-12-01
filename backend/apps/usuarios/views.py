@@ -1,5 +1,6 @@
 """Registro, login, refresh y logout con JWT en cookies httpOnly."""
 from rest_framework import serializers, status, viewsets
+from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework.generics import CreateAPIView, RetrieveUpdateAPIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -8,6 +9,7 @@ from rest_framework.views import APIView
 from apps.core.exceptions import AppError, build_error
 from apps.core.permissions import require_roles
 from apps.core.responses import EnvelopeDetailMixin, data_response
+from apps.core.schema import data_envelope
 from apps.core.throttling import LoginThrottle, RefreshThrottle, RegistroThrottle
 from .models import Usuario
 from .serializers import (
@@ -47,6 +49,10 @@ class LoginView(APIView):
     permission_classes = [AllowAny]
     throttle_classes = [LoginThrottle]
 
+    @extend_schema(
+        request=LoginSerializer,
+        responses={200: data_envelope("LoginResponse", UsuarioSerializer())},
+    )
     def post(self, request):
         serializer = LoginSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
@@ -63,6 +69,18 @@ class RefreshView(APIView):
     permission_classes = [AllowAny]
     throttle_classes = [RefreshThrottle]
 
+    @extend_schema(
+        request=None,
+        responses={
+            200: data_envelope(
+                "RefreshResponse",
+                inline_serializer(
+                    name="RefreshData",
+                    fields={"ok": serializers.BooleanField()},
+                ),
+            )
+        },
+    )
     def post(self, request):
         try:
             access, refresh = rotar_refresh(request.COOKIES.get(REFRESH_COOKIE))
@@ -75,6 +93,7 @@ class RefreshView(APIView):
 class LogoutView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=None, responses={204: None})
     def post(self, request):
         blacklist_refresh(request.COOKIES.get(REFRESH_COOKIE))
         response = Response(status=status.HTTP_204_NO_CONTENT)
@@ -128,6 +147,10 @@ class UsuarioEstadoSerializer(serializers.Serializer):
 class UsuarioEstadoView(APIView):
     permission_classes = [require_roles("admin_general")]
 
+    @extend_schema(
+        request=UsuarioEstadoSerializer,
+        responses={200: data_envelope("UsuarioEstadoResponse", UsuarioAdminSerializer())},
+    )
     def patch(self, request, pk):
         serializer = UsuarioEstadoSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
